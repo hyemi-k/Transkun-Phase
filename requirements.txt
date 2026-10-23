@@ -1,0 +1,17 @@
+torch
+moduleconf
+mir_eval
+pretty_midi
+pydub
+librosa
+numpy
+scipy
+tqdm
+soxr
+tensorboard
+torch_optimizer
+audiomentations
+nnAudio
+ncls
+torchvision
+yt-dlp

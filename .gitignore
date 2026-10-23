@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Checkpoints are hosted on Zenodo, not in git.
+*.pt
+runs/
+
+# Downloaded datasets, archives, and label caches.
+# The YouTube list files stay in the repo.
+data/*
+!data/symphony_youtube.tsv
+
+# Transcription outputs and evaluation scores
+result_*/
+metric_*/
+
+# Interrupted downloads
+*.part
