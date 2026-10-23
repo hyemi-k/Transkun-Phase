@@ -1,14 +1,9 @@
-# TransKun Duet — Piano Transcription from Mixed Audio
+# Phase-based Onset Enhancement for Piano Transcription in Ensemble Settings
 
 Automatic Music Transcription (AMT) for **piano notes (and pedals)** from **piano + orchestra / accompaniment** mixtures.
 
 This repository is based on [TransKun](https://github.com/yujia-yan/transkun) and extends it with phase-based onset enhancement for piano transcription in ensemble settings.
 
-This repository contains a cleaned release of a TransKun-based duet training / inference / evaluation pipeline with:
-
-- Transformer + Semi-CRF interval decoding
-- Phase-based onset prior (`onsetPriorLambda = 100`)
-- Training mixes piano (MAESTRO) with accompaniment tracks on the fly
 
 ## Requirements
 
