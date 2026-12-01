@@ -1,9 +1,8 @@
 # Phase-based Onset Enhancement for Piano Transcription in Ensemble Settings
 
-Automatic Music Transcription (AMT) for **piano notes (and pedals)** from **piano + orchestra** mixtures.
+This repository provides the official implementation of our paper, **"Phase-Based Onset-Enhancement for Piano Transcription in Ensemble Settings,"** presented at the **27th International Society for Music Information Retrieval Conference (ISMIR 2026)**. The proposed model performs Automatic Music Transcription (AMT) of **piano notes and pedals** from **ensemble recordings containing piano**.
 
 This repository builds on [TransKun](https://github.com/yujia-yan/transkun) with phase-based onset enhancement for piano transcription in ensemble settings. Models are trained on [MAESTRO v3](https://magenta.withgoogle.com/datasets/maestro#v300) mixed with Symphony audio, and evaluated on a [MAESTRO v2](https://magenta.withgoogle.com/datasets/maestro#v200) Trio subset and [PCD-K](https://zenodo.org/records/21528883).
-
 
 ## Requirements
 
@@ -32,7 +31,7 @@ This command performs the following setup:
 
 - Downloads the MAESTRO v3 zip (~101GB) from [the official dataset page](https://magenta.withgoogle.com/datasets/maestro#v300).
 - After extraction, converts the wav files in the 2017 and 2018 directories  to 44.1 kHz in place. Those years are 48 kHz in the original release.
-- Downloads the Symphony audio listed in `data/symphony_youtube.tsv` (20 videos).
+- Downloads the Symphony audio listed in `data/symphony_youtube.tsv`.
 - Splits long Symphony recordings when `segment_durations` is set in `data/symphony_youtube.tsv`. The Mozart symphonies collection is split because the source audio is very long; the last part always runs to EOF.
 - Outputs: `data/maestro-v3.0.0/`, `data/symphony/audio/*.wav`
 
@@ -192,4 +191,4 @@ The named sets `PCD-K` and `maestrov2Trio` work the same way as in the training 
 
 The code in this repository is released under the [MIT License](LICENSE).
 
-This does **not** include the datasets. MAESTRO v3 is provided by Google under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) ([dataset page](https://magenta.withgoogle.com/datasets/maestro)). You download it yourself with `download_data.py`; it is not shipped in this repo. Use of MAESTRO must follow that license (attribution, non-commercial, share-alike). 
+This repository does not redistribute the datasets. MAESTRO v3 is provided by Google under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/?utm_source=chatgpt.com) ([dataset page](https://magenta.withgoogle.com/datasets/maestro?utm_source=chatgpt.com)). The included download script retrieves the dataset directly from its original source. Use of MAESTRO must comply with its license.
