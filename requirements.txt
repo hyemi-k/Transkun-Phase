@@ -1,4 +1,3 @@
-torch
 moduleconf
 mir_eval
 pretty_midi

@@ -325,7 +325,7 @@ def train(workerId, nWorker, filename, runSeed, args):
                         writer.add_scalar("val/" + key, valResult[key], globalStep)
 
                     if f1 >= max(lossTracker["val"]) * 1.00:
-                        print(f"best updated at {globalStep + 1} iteration")
+                        #print(f"best updated at {globalStep + 1} iteration")
                         best_state_dict = copy.deepcopy(model.state_dict())
                         bestIter = globalStep + 1
 
@@ -341,18 +341,40 @@ def train(workerId, nWorker, filename, runSeed, args):
                         lrScheduler,
                     )
 
-                if globalStep % 300000 == 299999:
-                    save_checkpoint_and_best(
-                        filename.replace(".pt", "_300K.pt"),
-                        0,
-                        globalStep + 1,
-                        model,
-                        lossTracker,
-                        best_state_dict,
-                        bestIter,
-                        optimizer,
-                        lrScheduler,
+                # if globalStep % 300000 == 299999:
+                #     save_checkpoint_and_best(
+                #         filename.replace(".pt", "_300K.pt"),
+                #         0,
+                #         globalStep + 1,
+                #         model,
+                #         lossTracker,
+                #         best_state_dict,
+                #         bestIter,
+                #         optimizer,
+                #         lrScheduler,
+                #     )
+
+            if workerId != 0 and globalStep % 2000 == 1999:
+                dataIterVal = datavalIter
+                if parallel:
+                    samplerVal = torch.utils.data.distributed.DistributedSampler(dataIterVal)
+                    dataloaderVal = torch.utils.data.DataLoader(
+                        dataIterVal,
+                        batch_size=batchSize,
+                        collate_fn=Data.collate_fn,
+                        num_workers=args.dataLoaderWorkers,
+                        sampler=samplerVal,
                     )
+                else:
+                    dataloaderVal = torch.utils.data.DataLoader(
+                        dataIterVal,
+                        batch_size=batchSize,
+                        collate_fn=Data.collate_fn,
+                        num_workers=args.dataLoaderWorkers,
+                        shuffle=True,
+                    )
+                model.eval()
+                doValidation(model, dataloaderVal, parallel=parallel, device=device)
 
             globalStep += 1
 

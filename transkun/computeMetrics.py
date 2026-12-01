@@ -17,24 +17,27 @@ def repo_root():
     return pathlib.Path(__file__).resolve().parent.parent
 
 
+DATA_DATASETS = {"PCD-K", "maestrov2Trio"}
+
+
 def dataset_gt_root(dataset):
-    if dataset == "PCD-K":
-        return repo_root() / "data" / "PCD-K"
+    if dataset in DATA_DATASETS:
+        return repo_root() / "data" / dataset
     return pathlib.Path(f"../{dataset}/midi_only")
 
 
 def dataset_est_root(dataset, snr):
-    root = pathlib.Path(f"./result_{dataset}")
+    root = pathlib.Path("result") / dataset
     return root / snr if snr else root
 
 
 def dataset_metric_root(dataset, snr):
-    root = pathlib.Path(f"metric_{dataset}")
+    root = pathlib.Path("metric") / dataset
     return root / snr if snr else root
 
 
 def dataset_snrs(dataset):
-    if dataset == "PCD-K":
+    if dataset in DATA_DATASETS:
         return [""]
     return ["snr0dB"]
 
@@ -52,6 +55,12 @@ def resolve_gt_midi(gt_root, est_path, dataset):
                     *candidates,
                 ]
                 break
+    elif dataset == "maestrov2Trio":
+        candidates = [
+            gt_root / f"{est_path.stem}.midi",
+            gt_root / f"{est_path.stem}.mid",
+            *candidates,
+        ]
     for candidate in candidates:
         if candidate.exists():
             return candidate
@@ -178,7 +187,7 @@ def main():
     dataset = args.dataset
     snrs = dataset_snrs(dataset)
 
-    if not (("PCDD" in dataset) or ("MAESTROv2" in dataset) or dataset == "PCD-K"):
+    if dataset not in DATA_DATASETS and "PCDD" not in dataset and "MAESTROv2" not in dataset:
         raise ValueError(f"Dataset {dataset} not supported")
 
     gtPathObj = dataset_gt_root(dataset)
@@ -191,8 +200,6 @@ def main():
             estPath = dataset_est_root(dataset, snr)
             metricDir = dataset_metric_root(dataset, snr)
             outputJSON = str(metricDir / "metrics.txt")
-            outputJSONtotal = str(metricDir / "total_performance.txt")
-            outputJSONtotal_pedal = str(metricDir / "total_performance_pedal.txt")
 
             extendPedal = not args.noPedalExtension
             extendPedalEst = args.applyPedalExtensionOnEstimated
@@ -268,7 +275,6 @@ def main():
             print_metrics_summary(resultAgg, len(filenamesFiltered), estPath, gtPathObj)
 
             keys_for_final = ["frame", "note", "note+offset", "note+velocity+offset"]
-            keys_for_final_pedal = ["pedal64frame", "pedal64", "pedal64+offset"]
 
             txt_path = pathlib.Path(outputJSON)
             os.makedirs(os.path.dirname(str(txt_path)), exist_ok=True)
@@ -307,28 +313,12 @@ def main():
                 for m, path in metricsAll:
                     f_txt.write(f'{path} : {m["note"][2] * 100:.1f}\n')
 
-                final_line = []
-                for key in keys_for_final:
-                    final_line.extend(resultAgg.get(key, [])[:3])
-                f_txt.write("\n")
-                f_txt.write("\t".join([f"{v:.4f}" for v in final_line]))
-                f_txt.write("\n")
-
-            with open(outputJSONtotal, "a+") as f_total:
-                final_line = []
-                for key in keys_for_final:
-                    final_line.extend(resultAgg.get(key, [])[:3])
-                f_total.write(f"{estPath}\t")
-                f_total.write("\t".join([f"{v:.4f}" for v in final_line]))
-                f_total.write("\n")
-
-            with open(outputJSONtotal_pedal, "a+") as f_total_pedal:
-                final_line = []
-                for key in keys_for_final_pedal:
-                    final_line.extend(resultAgg.get(key, [])[:3])
-                f_total_pedal.write(f"{estPath}\t")
-                f_total_pedal.write("\t".join([f"{v:.4f}" for v in final_line]))
-                f_total_pedal.write("\n")
+                # final_line = []
+                # for key in keys_for_final:
+                #     final_line.extend(resultAgg.get(key, [])[:3])
+                # f_txt.write("\n")
+                # f_txt.write("\t".join([f"{v:.4f}" for v in final_line]))
+                # f_txt.write("\n")
 
 
 if __name__ == "__main__":

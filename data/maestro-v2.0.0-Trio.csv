@@ -1,0 +1,7 @@
+canonical_composer,canonical_title,split,year,midi_filename,audio_filename,duration
+Anton Arensky,"Piano Trio in D Minor, Op. 32",train,2018,2018/MIDI-Unprocessed_Chamber2_MID--AUDIO_09_R3_2018_wav--3.midi,2018/MIDI-Unprocessed_Chamber2_MID--AUDIO_09_R3_2018_wav--3.wav,1736.58613734
+Anton Arensky,"Piano Trio in D Minor, Op. 32",train,2018,2018/MIDI-Unprocessed_Chamber4_MID--AUDIO_11_R3_2018_wav--3.midi,2018/MIDI-Unprocessed_Chamber4_MID--AUDIO_11_R3_2018_wav--3.wav,1613.55073687
+Anton Arensky,"Piano Trio in D Minor, Op. 32",train,2018,2018/MIDI-Unprocessed_Chamber6_MID--AUDIO_20_R3_2018_wav--3.midi,2018/MIDI-Unprocessed_Chamber6_MID--AUDIO_20_R3_2018_wav--3.wav,1714.92884063
+Felix Mendelssohn,"Piano Trio No. 1 in D Major, Op. 49",test,2018,2018/MIDI-Unprocessed_Chamber5_MID--AUDIO_18_R3_2018_wav--2.midi,2018/MIDI-Unprocessed_Chamber5_MID--AUDIO_18_R3_2018_wav--2.wav,1722.38342719
+Ludwig van Beethoven,"Piano Trio in D Major, Op. 70 No. 1",train,2018,2018/MIDI-Unprocessed_Chamber1_MID--AUDIO_07_R3_2018_wav--2.midi,2018/MIDI-Unprocessed_Chamber1_MID--AUDIO_07_R3_2018_wav--2.wav,1254.61145906
+Ludwig van Beethoven,"Piano Trio in D Major, Op. 70 No. 1",train,2018,2018/MIDI-Unprocessed_Chamber3_MID--AUDIO_10_R3_2018_wav--3.midi,2018/MIDI-Unprocessed_Chamber3_MID--AUDIO_10_R3_2018_wav--3.wav,1180.70928938

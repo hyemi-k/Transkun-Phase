@@ -10,10 +10,11 @@ runs/
 # The YouTube list files stay in the repo.
 data/*
 !data/symphony_youtube.tsv
+!data/maestro-v2.0.0-Trio.csv
 
 # Transcription outputs and evaluation scores
-result_*/
-metric_*/
+result/
+metric/
 
 # Interrupted downloads
 *.part
