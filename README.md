@@ -8,6 +8,7 @@ This repository builds on [TransKun](https://github.com/yujia-yan/transkun) with
 
 - Python 3.10+ (recommended)
 - CUDA-capable GPU (for training / fast inference). The default training setup (batch size 8, 16-second segments, one GPU) needs at least 16 GB of GPU memory. Inference needs less.
+- `ffmpeg` (required to prepare MAESTRO and Symphony audio)
 
 ```bash
 pip install -r requirements.txt
@@ -15,11 +16,14 @@ pip install torch==2.9.0 torchvision --index-url https://download.pytorch.org/wh
 pip install torchaudio==2.9.0 --index-url https://download.pytorch.org/whl/cu128
 ```
 
+Install `ffmpeg` separately, for example:
 
+```bash
+conda install -c conda-forge ffmpeg
+# or: sudo apt install ffmpeg
+```
 
 ## Usage for training from scratch
-
-
 
 ### 0) Prepare the MAESTRO v3 dataset (audio + MIDI) and the Symphony dataset (audio).
 
@@ -64,8 +68,6 @@ python -m transkun.download_data --skip-maestro --skip-symphony \
   --maestro-root=/path/to/maestro-v3.0.0
 ```
 
-
-
 ### 1) Train
 
 Run training and choose where to save the checkpoint. If omitted, the checkpoint is saved to `runs/model.pt`.
@@ -106,26 +108,32 @@ python -m transkun.computeMetrics PCD-K --applyPedalExtensionOnEstimated
 - `transcribe PCD-K` loads `runs/model.pt` by default, transcribes `*_MIX.wav` and `*_MIX_reverb.wav`, and writes MIDI files to `result/PCD-K/`. Use `--weightPath` to load another checkpoint.
 - `computeMetrics PCD-K --applyPedalExtensionOnEstimated` extends estimated notes by sustain pedal before scoring, compares them with the matching `*_P.mid` files in `data/PCD-K/`, and writes metrics to `metric/PCD-K/`.
 
-
-
 ### 3) Evaluate for [MAESTRO v2](https://magenta.withgoogle.com/datasets/maestro#v200) Trio
 
-`download_maestrov2Trio` is a small subset builder: it reads `data/maestro-v2.0.0-Trio.csv` and copies the six listed MAESTRO v2 chamber-trio wav/MIDI pairs into `data/maestrov2Trio`.
+`download_maestrov2Trio` is a small subset builder: it reads `data/maestro-v2.0.0-Trio.csv` and copies the six listed MAESTRO v2 chamber-trio wav/MIDI pairs into `data/maestrov2Trio`. It does **not** download MAESTRO v2 unless you pass `--download` (the full archive is about 103GB).
+
+If MAESTRO v2 is already extracted under `data/maestro-v2.0.0`:
 
 ```bash
 python -m transkun.download_maestrov2Trio
 ```
 
-If MAESTRO v2 is already extracted somewhere else, use:
+If it is extracted somewhere else:
 
 ```bash
 python -m transkun.download_maestrov2Trio --maestro-root /path/to/maestro-v2.0.0
 ```
 
+If you do not have MAESTRO v2 locally, download it and then build the Trio subset:
+
+```bash
+python -m transkun.download_maestrov2Trio --download
+```
+
 - `--maestro-root`: existing extracted MAESTRO v2 root. Use this if MAESTRO v2 is not under `data/maestro-v2.0.0`.
+- `--download`: download and extract MAESTRO v2 (~103GB), then copy the six Trio files.
 - `--trio-csv`: CSV listing the six trio rows (default: `data/maestro-v2.0.0-Trio.csv`).
 - `--chamber-dir`: output folder for the copied trio subset (default: `data/maestrov2Trio`).
-- `--download`: download MAESTRO v2 if it is not already available locally.
 
 After preparing the Trio subset, run the following commands to transcribe the six Trio wavs and compute metrics with sustain-pedal extension:
 
@@ -161,28 +169,31 @@ metric/
 └── maestrov2Trio/
 ```
 
-
-
 ## Usage with a pretrained model
 
 If you only want to run inference without training, download the released checkpoint and use it for transcription.
 
 ### 1) Download the pretrained checkpoint
 
-Weights are not in git. Download this file and save it as `runs/pretrainedTranskunPhase.pt`:
+The pretrained model is available from [GitHub Releases](https://github.com/hyemi-k/Transkun-Phase/releases/tag/v1.0.0). Download the checkpoint and save it as `runs/pretrainedTranskunPhase.pt`:
 
-[https://zenodo.org/records/RECORD_ID/files/pretrainedTranskunPhase.pt?download=1](https://zenodo.org/records/RECORD_ID/files/pretrainedTranskunPhase.pt?download=1)
+```bash
+mkdir -p runs
+wget -O runs/pretrainedTranskunPhase.pt \
+  https://github.com/hyemi-k/Transkun-Phase/releases/download/v1.0.0/pretrainedTranskunPhase.pt
+```
 
-`RECORD_ID` is a placeholder. After the Zenodo upload, replace it in this URL. The matching config is `transkun/pretrained/2.0_phase.conf`.
+The corresponding model configuration is `transkun/pretrained/2.0_phase.conf`.
 
 ### 2) Transcribe
 
-Pass a wav file or a folder of wav files, and point `--weightPath` to the downloaded checkpoint. Each wav is written as a MIDI with the same stem. Use `--out` to choose another folder. If `--weightPath` is omitted, the script loads `runs/model.pt`.
+Pass a wav file or a folder of wav files, and point `--weightPath` to the downloaded checkpoint. MIDI outputs are saved under `result/` by default. Use `--out` to choose another path. If `--weightPath` is omitted, the script loads `runs/model.pt`.
 
 ```bash
 python -m transkun.transcribe /path/to/audio.wav --weightPath runs/pretrainedTranskunPhase.pt
 python -m transkun.transcribe /path/to/wav_folder --weightPath runs/pretrainedTranskunPhase.pt
 ```
+
 
 If the input audio is not 44.1 kHz, it is resampled internally before transcription.
 The named sets `PCD-K` and `maestrov2Trio` work the same way as in the training section.

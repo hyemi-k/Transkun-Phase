@@ -140,14 +140,14 @@ def resolve_generic_jobs(input_path, out_arg):
             out = Path(out_arg)
             midi = out / f"{input_path.stem}.mid" if out.is_dir() or str(out_arg).endswith(os.sep) else out
         else:
-            midi = input_path.with_suffix(".mid")
+            midi = Path("result") / f"{input_path.stem}.mid"
         return [(str(input_path), str(midi))]
 
     if input_path.is_dir():
         wavs = collect_generic_wavs(input_path)
         if not wavs:
             raise FileNotFoundError(f"No wav files found in {input_path}")
-        out_dir = Path(out_arg) if out_arg else input_path
+        out_dir = Path(out_arg) if out_arg else Path("result") / input_path.name
         return [(wav, str(out_dir / f"{Path(wav).stem}.mid")) for wav in wavs]
 
     raise FileNotFoundError(f"Audio path does not exist: {input_path}")
@@ -164,7 +164,7 @@ def main():
     parser.add_argument(
         "--out",
         default="",
-        help="Output .mid file or folder. Default: next to the wav, or result/<dataset>/ for named sets",
+        help="Output .mid file or folder. Default: result/<stem>.mid, result/<dir>/, or result/<dataset>/",
     )
     parser.add_argument(
         "--weightPath",

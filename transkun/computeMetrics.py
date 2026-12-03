@@ -310,6 +310,9 @@ def main():
                         )
                     )
 
+                f_txt.write("===========================\n\n")
+                f_txt.write("\nPer-file Note (onset) F1 (%):\n")
+
                 for m, path in metricsAll:
                     f_txt.write(f'{path} : {m["note"][2] * 100:.1f}\n')
 
